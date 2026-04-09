@@ -1,0 +1,23 @@
+services:
+  agent:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - agent_data:/data
+    environment:
+      - DB_PATH=/data/agent.db
+      - SEARXNG_URL=http://searxng:8080
+      - LLAMA_BASE_URL=${LLAMA_BASE_URL:-http://localhost:8080}
+      - LLAMA_MODEL=${LLAMA_MODEL:-local}
+      - MAX_ITERATIONS=${MAX_ITERATIONS:-10}
+    depends_on:
+      - searxng
+    restart: unless-stopped
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+
+volumes:
+  agent_data:
