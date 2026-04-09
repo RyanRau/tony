@@ -1,10 +1,18 @@
+import 'dotenv/config';
 import express from 'express';
+import path from 'path';
 import { PORT } from './config.js';
 import { Conversation } from './conversation.js';
 import { runAgentLoop } from './agent.js';
+import { listConversations, deleteMessage, updateMessageContent } from './db.js';
 
 const app = express();
 app.use(express.json());
+
+// GET /conversations — list all conversations
+app.get('/conversations', (req, res) => {
+  res.json(listConversations());
+});
 
 // POST /conversations — create a new conversation
 app.post('/conversations', (req, res) => {
@@ -51,6 +59,24 @@ app.delete('/conversations/:id', (req, res) => {
   Conversation.delete(req.params.id);
   res.status(204).end();
 });
+
+// DELETE /conversations/:convId/messages/:msgId — delete a single message
+app.delete('/conversations/:convId/messages/:msgId', (req, res) => {
+  deleteMessage(parseInt(req.params.msgId, 10));
+  res.status(204).end();
+});
+
+// PATCH /conversations/:convId/messages/:msgId — update message content
+app.patch('/conversations/:convId/messages/:msgId', (req, res) => {
+  const { content } = req.body ?? {};
+  if (!content || typeof content !== 'string')
+    return res.status(400).json({ error: 'content is required' });
+  updateMessageContent(parseInt(req.params.msgId, 10), content);
+  res.status(204).end();
+});
+
+const __dirname = path.dirname(new URL(import.meta.url).pathname);
+app.use(express.static(path.join(__dirname, '../ui/dist')));
 
 app.listen(PORT, () => {
   console.log(`Agent API listening on port ${PORT}`);

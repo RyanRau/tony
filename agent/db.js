@@ -1,12 +1,12 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { DB_PATH } from './config.js';
 
 let _db;
 
 export function getDb() {
   if (!_db) {
-    _db = new Database(DB_PATH);
-    _db.pragma('journal_mode = WAL');
+    _db = new DatabaseSync(DB_PATH);
+    _db.exec('PRAGMA journal_mode = WAL');
     migrate(_db);
   }
   return _db;
@@ -43,6 +43,12 @@ export function createConversation(id, systemPrompt) {
   ).run(id, systemPrompt ?? null, Date.now());
 }
 
+export function listConversations() {
+  return getDb()
+    .prepare('SELECT id, created_at FROM conversations ORDER BY created_at DESC')
+    .all();
+}
+
 export function getConversation(id) {
   return getDb().prepare('SELECT * FROM conversations WHERE id = ?').get(id);
 }
@@ -51,6 +57,14 @@ export function deleteConversation(id) {
   const db = getDb();
   db.prepare('DELETE FROM messages WHERE conversation_id = ?').run(id);
   db.prepare('DELETE FROM conversations WHERE id = ?').run(id);
+}
+
+export function deleteMessage(id) {
+  getDb().prepare('DELETE FROM messages WHERE id = ?').run(id);
+}
+
+export function updateMessageContent(id, content) {
+  getDb().prepare('UPDATE messages SET content = ? WHERE id = ?').run(content, id);
 }
 
 // --- messages ---
