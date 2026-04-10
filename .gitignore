@@ -17,6 +17,9 @@ Icon
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
 
+### Claude
+.claude/
+
 ### VS Code
 # VSCode settings (keep shared configuration)
 .vscode/*

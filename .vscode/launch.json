@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm install --silent; lsof -ti:3000 | xargs kill -9 2>/dev/null; node agent/server.js",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Frontend",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm install --silent; lsof -ti:5173 | xargs kill -9 2>/dev/null; npm run dev",
+      "cwd": "${workspaceFolder}/ui"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Dev: Start All",
+      "configurations": ["Server", "Frontend"],
+    }
+  ]
+}
